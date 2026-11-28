@@ -3,6 +3,9 @@ package com.example.coffeetastingjournal
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
+import com.google.firebase.firestore.dataObjects
+import kotlinx.coroutines.flow.Flow
+
 
 class CoffeeRepository {
 
@@ -40,4 +43,7 @@ class CoffeeRepository {
                 onChange(list)
             }
     }
+
+    fun coffeesFlow(): Flow<List<Coffee>> =
+        collection.orderBy("date", Query.Direction.DESCENDING).dataObjects<Coffee>()
 }

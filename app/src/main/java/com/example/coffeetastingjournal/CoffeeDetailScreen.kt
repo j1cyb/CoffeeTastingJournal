@@ -1,5 +1,6 @@
 package com.example.coffeetastingjournal
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,15 +10,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.catch
 
@@ -28,12 +35,17 @@ fun CoffeeDetailScreen(
     onBack: () -> Unit,
     onEdit: () -> Unit
 ) {
+    val context = LocalContext.current
+
     // null = still loading, then the real list arrives (and updates live)
     val coffees by remember {
         repository.coffeesFlow().catch { emit(emptyList()) }
     }.collectAsState(initial = null)
 
     val coffee = coffees?.firstOrNull { it.id == coffeeId }
+
+    var showDeleteDialog by remember { mutableStateOf(false) }
+    var deleting by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -44,6 +56,8 @@ fun CoffeeDetailScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         when {
+            deleting -> Text("Deleting...")
+
             coffees == null -> Text("Loading...")
 
             coffee == null -> {
@@ -71,8 +85,49 @@ fun CoffeeDetailScreen(
                         Text("Edit")
                     }
                 }
+                OutlinedButton(
+                    onClick = { showDeleteDialog = true },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error
+                    )
+                ) {
+                    Text("Delete")
+                }
             }
         }
+    }
+
+    // Confirmation before deleting
+    if (showDeleteDialog && coffee != null) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text("Delete coffee?") },
+            text = { Text("\"${coffee.name}\" will be permanently deleted.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDeleteDialog = false
+                    deleting = true
+                    repository.delete(
+                        id = coffee.id,
+                        onSuccess = {
+                            Toast.makeText(context, "Coffee deleted", Toast.LENGTH_SHORT).show()
+                        },
+                        onError = { message ->
+                            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                        }
+                    )
+                    onBack()
+                }) {
+                    Text("Delete")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
     }
 }
 

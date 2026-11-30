@@ -30,7 +30,6 @@ class MainActivity : ComponentActivity() {
 fun CoffeeApp() {
     val navController = rememberNavController()
     val repository = remember { CoffeeRepository() }
-    val context = LocalContext.current
 
     NavHost(navController = navController, startDestination = "list") {
 
@@ -57,10 +56,19 @@ fun CoffeeApp() {
                 coffeeId = coffeeId,
                 repository = repository,
                 onBack = { navController.popBackStack() },
-                onEdit = {
-                    // TODO next step: open the edit screen
-                    Toast.makeText(context, "Edit: coming next", Toast.LENGTH_SHORT).show()
-                }
+                onEdit = { navController.navigate("edit/$coffeeId") }
+            )
+        }
+
+        composable(
+            route = "edit/{coffeeId}",
+            arguments = listOf(navArgument("coffeeId") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val coffeeId = backStackEntry.arguments?.getString("coffeeId") ?: ""
+            EditCoffeeScreen(
+                coffeeId = coffeeId,
+                repository = repository,
+                onDone = { navController.popBackStack() }
             )
         }
     }

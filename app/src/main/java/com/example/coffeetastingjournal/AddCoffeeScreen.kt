@@ -24,18 +24,20 @@ import androidx.compose.ui.unit.dp
 import java.text.SimpleDateFormat
 import java.util.Locale
 
+// coffee == null -> Add mode, coffee != null -> Edit mode
 @Composable
-fun AddCoffeeScreen(onDone: () -> Unit) {
+fun AddCoffeeScreen(coffee: Coffee? = null, onDone: () -> Unit) {
     val context = LocalContext.current
     val repository = remember { CoffeeRepository() }
+    val isEditing = coffee != null
 
-    var name by remember { mutableStateOf("") }
-    var cafe by remember { mutableStateOf("") }
-    var origin by remember { mutableStateOf("") }
-    var roast by remember { mutableStateOf("") }
-    var rating by remember { mutableStateOf("") }
-    var date by remember { mutableStateOf("") }
-    var notes by remember { mutableStateOf("") }
+    var name by remember { mutableStateOf(coffee?.name ?: "") }
+    var cafe by remember { mutableStateOf(coffee?.cafe ?: "") }
+    var origin by remember { mutableStateOf(coffee?.origin ?: "") }
+    var roast by remember { mutableStateOf(coffee?.roast ?: "") }
+    var rating by remember { mutableStateOf(coffee?.rating?.toString() ?: "") }
+    var date by remember { mutableStateOf(coffee?.date ?: "") }
+    var notes by remember { mutableStateOf(coffee?.notes ?: "") }
 
     var nameError by remember { mutableStateOf<String?>(null) }
     var ratingError by remember { mutableStateOf<String?>(null) }
@@ -50,7 +52,10 @@ fun AddCoffeeScreen(onDone: () -> Unit) {
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text("Add Coffee", style = MaterialTheme.typography.headlineSmall)
+        Text(
+            if (isEditing) "Edit Coffee" else "Add Coffee",
+            style = MaterialTheme.typography.headlineSmall
+        )
 
         OutlinedTextField(
             value = name,
@@ -115,31 +120,39 @@ fun AddCoffeeScreen(onDone: () -> Unit) {
                 if (nameError != null || ratingError != null || dateError != null) return@Button
 
                 saving = true
-                repository.add(
-                    Coffee(
-                        name = name.trim(),
-                        cafe = cafe.trim(),
-                        origin = origin.trim(),
-                        roast = roast.trim(),
-                        rating = ratingValue!!,
-                        notes = notes.trim(),
-                        date = date.trim()
-                    ),
-                    onSuccess = {
-                        Toast.makeText(context, "Coffee saved", Toast.LENGTH_SHORT).show()
-                        saving = false
-                        name = ""; cafe = ""; origin = ""; roast = ""
-                        rating = ""; date = ""; notes = ""
-                        onDone()
-                    },
-                    onError = { message ->
-                        saving = false
-                        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
-                    }
+                val newCoffee = Coffee(
+                    id = coffee?.id ?: "",
+                    name = name.trim(),
+                    cafe = cafe.trim(),
+                    origin = origin.trim(),
+                    roast = roast.trim(),
+                    rating = ratingValue!!,
+                    notes = notes.trim(),
+                    date = date.trim()
                 )
+
+                val onSuccess: () -> Unit = {
+                    Toast.makeText(
+                        context,
+                        if (isEditing) "Coffee updated" else "Coffee saved",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    saving = false
+                    onDone()
+                }
+                val onError: (String) -> Unit = { message ->
+                    saving = false
+                    Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                }
+
+                if (isEditing) {
+                    repository.update(newCoffee, onSuccess, onError)
+                } else {
+                    repository.add(newCoffee, onSuccess, onError)
+                }
             }
         ) {
-            Text("Save")
+            Text(if (isEditing) "Save changes" else "Save")
         }
     }
 }

@@ -23,6 +23,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import java.text.SimpleDateFormat
 import java.util.Locale
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 
 // coffee == null -> Add mode, coffee != null -> Edit mode
 @Composable
@@ -89,6 +91,8 @@ fun AddCoffeeScreen(coffee: Coffee? = null, onDone: () -> Unit) {
             label = { Text("Rating (1-5)") },
             isError = ratingError != null,
             supportingText = { ratingError?.let { Text(it) } },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
         OutlinedTextField(

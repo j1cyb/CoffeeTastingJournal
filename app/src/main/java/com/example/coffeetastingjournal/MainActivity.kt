@@ -30,12 +30,34 @@ class MainActivity : ComponentActivity() {
 fun CoffeeApp() {
     val navController = rememberNavController()
     val repository = remember { CoffeeRepository() }
+    val authRepository = remember { AuthRepository() }
 
-    NavHost(navController = navController, startDestination = "list") {
+    // Skip the sign-in screen if the user is already signed in
+    val startDestination = if (authRepository.currentUser != null) "list" else "auth"
+
+    NavHost(navController = navController, startDestination = startDestination) {
+
+        composable("auth") {
+            AuthScreen(
+                authRepository = authRepository,
+                onAuthenticated = {
+                    navController.navigate("list") {
+                        popUpTo("auth") { inclusive = true }
+                    }
+                }
+            )
+        }
 
         composable("list") {
             CoffeeListScreen(
                 repository = repository,
+                userEmail = authRepository.currentUser?.email,
+                onSignOut = {
+                    authRepository.signOut()
+                    navController.navigate("auth") {
+                        popUpTo(0) { inclusive = true }
+                    }
+                },
                 onAddClick = { navController.navigate("add") },
                 onCoffeeClick = { coffee ->
                     navController.navigate("detail/${coffee.id}")

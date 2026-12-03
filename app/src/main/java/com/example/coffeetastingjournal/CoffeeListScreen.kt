@@ -14,6 +14,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -39,6 +43,8 @@ private sealed interface ListState {
 @Composable
 fun CoffeeListScreen(
     repository: CoffeeRepository,
+    userEmail: String? = null,
+    onSignOut: () -> Unit = {},
     onAddClick: () -> Unit,
     onCoffeeClick: (Coffee) -> Unit
 ) {
@@ -51,8 +57,41 @@ fun CoffeeListScreen(
             .catch { emit(ListState.Error) }
     }.collectAsState(initial = ListState.Loading)
 
+    var showSignOutDialog by remember { mutableStateOf(false) }
+
+    if (showSignOutDialog) {
+        AlertDialog(
+            onDismissRequest = { showSignOutDialog = false },
+            title = { Text("Sign out?") },
+            text = { Text("You will need to sign in again to see your coffees.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showSignOutDialog = false
+                    onSignOut()
+                }) { Text("Sign out") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showSignOutDialog = false }) { Text("Cancel") }
+            }
+        )
+    }
+
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Coffee Journal ☕") }) },
+        topBar = {
+            TopAppBar(
+                title = {
+                    Column {
+                        Text("Coffee Journal ☕")
+                        if (userEmail != null) {
+                            Text(userEmail, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                },
+                actions = {
+                    TextButton(onClick = { showSignOutDialog = true }) { Text("Sign out") }
+                }
+            )
+        },
         floatingActionButton = {
             ExtendedFloatingActionButton(onClick = onAddClick) {
                 Text("Add coffee")

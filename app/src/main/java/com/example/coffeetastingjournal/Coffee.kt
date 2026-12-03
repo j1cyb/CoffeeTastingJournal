@@ -10,5 +10,6 @@ data class Coffee(
     val roast: String = "",
     val rating: Int = 0,
     val notes: String = "",
-    val date: String = ""
+    val date: String = "",
+    val userId: String = ""   // owner: the Firebase Auth uid of the user who saved it
 )

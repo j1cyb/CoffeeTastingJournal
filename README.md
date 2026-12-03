@@ -9,8 +9,8 @@ Built for **IT342: Mobile and Cloud Computing** (Course Project).
 | Name | Student ID | Main contribution |
 |---|---|---|
 | Joud Albaydhani | 443200137 | Project setup, Firebase integration, data model, Repository, Add screen |
-| Wajd Alorini | 442213124 | Coffee list, details screen, edit screen, navigation |
-| Ghala Mohammed | 442213257 | Sign in / sign up (Firebase Authentication), delete with confirmation, design, unit tests and testing, APK and submission |
+| Wajd Alorini | 442213124 | Coffee list, details screen, edit screen, navigation, delete with confirmation, design,|
+| Ghala Mohammed | 442213257 | Sign in / sign up (Firebase Authentication), unit tests and testing, APK and submission |
 
 ## Features (CRUD)
 

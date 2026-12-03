@@ -21,8 +21,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import java.text.SimpleDateFormat
-import java.util.Locale
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 
@@ -114,12 +112,11 @@ fun AddCoffeeScreen(coffee: Coffee? = null, onDone: () -> Unit) {
             enabled = !saving,
             modifier = Modifier.fillMaxWidth(),
             onClick = {
-                val ratingValue = rating.trim().toIntOrNull()
-                nameError = if (name.isBlank()) "Name is required" else null
-                ratingError =
-                    if (ratingValue == null || ratingValue !in 1..5) "Rating must be between 1 and 5" else null
+                val ratingValue = Validation.parseRating(rating)
+                nameError = if (!Validation.isValidName(name)) "Name is required" else null
+                ratingError = if (ratingValue == null) "Rating must be between 1 and 5" else null
                 dateError =
-                    if (!isValidDate(date.trim())) "Use a valid date (yyyy-MM-dd)" else null
+                    if (!Validation.isValidDate(date)) "Use a valid date (yyyy-MM-dd)" else null
 
                 if (nameError != null || ratingError != null || dateError != null) return@Button
 
@@ -161,13 +158,3 @@ fun AddCoffeeScreen(coffee: Coffee? = null, onDone: () -> Unit) {
     }
 }
 
-private fun isValidDate(text: String): Boolean {
-    if (text.isEmpty()) return false
-    return try {
-        val format = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-        format.isLenient = false
-        format.parse(text) != null
-    } catch (e: Exception) {
-        false
-    }
-}

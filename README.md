@@ -101,3 +101,5 @@ auth ──signed in──▶ list ──tap a card──▶ detail/{coffeeId} �
 ## Security note
 
 Users sign in with Firebase Authentication, and the app saves and loads coffees by the signed-in user's ID. To enforce this on the server as well, the Firestore rules should allow reading, updating and deleting a coffee only when `resource.data.userId == request.auth.uid`, and creating one only when `request.resource.data.userId == request.auth.uid`. Securing the data stored in the cloud is the developer's responsibility under the shared responsibility model.
+
+.
